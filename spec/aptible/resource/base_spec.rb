@@ -335,6 +335,29 @@ describe Aptible::Resource::Base do
     end
   end
 
+  context 'without a has_many link' do
+    it 'returns an empty collection for a new resource' do
+      stub_request(:get, expected_root_url).to_return(body: '{}')
+      expect(subject.mainframes).to eq([])
+      expect(subject.worst_mainframe).to be_nil
+    end
+
+    it 'yields no entries for a missing collection' do
+      subject.loaded = true
+      expect(subject.each_mainframe.to_a).to eq([])
+    end
+
+    it 'does not cache an absent link' do
+      subject.loaded = true
+      expect(subject.mainframes).to eq([])
+      link = HyperResource::Link.new(href: '/mainframes')
+      allow(subject).to receive(:links).and_return(mainframes: link)
+      expect(Api).to receive(:all).once.and_return([:record])
+      expect(subject.mainframes).to eq([:record])
+      expect(subject.mainframes).to eq([:record])
+    end
+  end
+
   context '.has_many' do
     let(:mainframe) { Api::Mainframe.new }
     let(:mainframes_link) { HyperResource::Link.new(href: '/mainframes') }

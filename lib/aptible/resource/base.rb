@@ -149,6 +149,8 @@ module Aptible
                                          token: token,
                                          headers: headers)
             instance_variable_set("@#{relation}", depaginated)
+          else
+            []
           end
         end
 
@@ -157,8 +159,11 @@ module Aptible
         define_method iterator_method do |&block|
           next enum_for(iterator_method) if block.nil?
 
+          link = links[relation]
+          next unless link
+
           self.class.each_page(
-            href: links[relation].base_href,
+            href: link.base_href,
             token: token,
             headers: headers
           ) do |page|
